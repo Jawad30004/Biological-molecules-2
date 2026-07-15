@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCA Biology MDCAT Portal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- jsPDF and AutoTable for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        .view-section { display: none; }
+        .view-section.active { display: flex; }
+        
+        /* Smooth transitions for circular progress */
+        .circle-progress {
+            transition: stroke-dashoffset 1s ease-out, stroke 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Navigation -->
+    <header class="bg-white shadow-sm border-b border-sky-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl text-blue-900 leading-tight hidden sm:block">Capital Coaching Academy <span class="text-sky-500">(CCA)</span></h1>
+                    <h1 class="font-bold text-xl text-blue-900 leading-tight sm:hidden">CCA Portal</h1>
+                    <p class="text-xs text-slate-500 font-medium">Instructor: Sir Jawad</p>
+                </div>
+            </div>
+            
+            <!-- Timer Display (Hidden by default) -->
+            <div id="timer-container" class="hidden items-center gap-2 px-4 py-2 rounded-full font-bold bg-sky-50 text-blue-700 transition-colors">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span id="timer-text">30:00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full shadow-2xl transform transition-all">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="bg-sky-100 text-blue-600 p-3 rounded-full shrink-0">
+                    <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800">Submit Exam?</h3>
+            </div>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                Are you sure you want to finish and submit your exam? You will not be able to change your answers.
+            </p>
+            <div class="flex gap-3">
+                <button id="btn-cancel-submit" class="flex-1 px-4 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    Cancel
+                </button>
+                <button id="btn-confirm-submit" class="flex-1 px-4 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-md">
+                    Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LANDING VIEW ==================== -->
+    <main id="view-landing" class="view-section active flex-1 max-w-6xl w-full mx-auto px-4 py-12 flex-col lg:flex-row items-center justify-center gap-12">
+        <div class="flex-1 space-y-8 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-800 text-sm font-semibold tracking-wide uppercase shadow-sm">
+                <i data-lucide="award" class="w-4 h-4"></i> Premium Testing Portal
+            </div>
+            <h2 class="text-4xl lg:text-6xl font-extrabold text-slate-900 leading-tight">
+                Master MDCAT Biology <br class="hidden lg:block"/>
+                <span class="text-blue-600">With Confidence.</span>
+            </h2>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                Welcome to the official online testing portal of Capital Coaching Academy (CCA). Prepare with highly conceptual, syllabus-aligned questions curated by Sir Jawad.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <button id="btn-start-landing" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-lg shadow-blue-200 hover:-translate-y-1">
+                    <i data-lucide="play" class="w-5 h-5 fill-current"></i> Start Live Quiz
+                </button>
+                
+                <button id="btn-practice-pdf-landing" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-blue-700 border-2 border-blue-200 px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-sm hover:-translate-y-1">
+                    <i data-lucide="download" class="w-5 h-5"></i> Practice PDF Booklet
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 pt-8 border-t border-slate-200">
+                <div class="text-center lg:text-left">
+                    <div class="text-3xl font-black text-slate-800" id="landing-mcq-count">30</div>
+                    <div class="text-sm font-medium text-slate-500 uppercase tracking-wide">Conceptual MCQs</div>
+                </div>
+                <div class="text-center lg:text-left">
+                    <div class="text-3xl font-black text-slate-800">30m</div>
+                    <div class="text-sm font-medium text-slate-500 uppercase tracking-wide">Time Limit</div>
+                </div>
+                <div class="text-center lg:text-left">
+                    <div class="text-3xl font-black text-slate-800">Strict</div>
+                    <div class="text-sm font-medium text-slate-500 uppercase tracking-wide">MDCAT Standard</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex-1 w-full max-w-md relative hidden md:block">
+            <div class="absolute inset-0 bg-blue-400 rounded-3xl rotate-6 opacity-20 scale-105"></div>
+            <div class="absolute inset-0 bg-sky-300 rounded-3xl -rotate-3 opacity-30 scale-105"></div>
+            <div class="relative bg-white p-8 rounded-3xl shadow-xl border border-sky-100 flex flex-col gap-6">
+                <div class="flex items-center gap-4 border-b border-slate-100 pb-4">
+                    <i data-lucide="shield-check" class="w-8 h-8 text-blue-500"></i>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">Exam Instructions</h3>
+                        <p class="text-sm text-slate-500">Read carefully before starting</p>
+                    </div>
+                </div>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i><span class="text-slate-600 text-sm leading-relaxed">Complete all questions within the 30-minute limit.</span></li>
+                    <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i><span class="text-slate-600 text-sm leading-relaxed">Questions are generated exclusively from Sir Jawad's notes.</span></li>
+                    <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i><span class="text-slate-600 text-sm leading-relaxed">You can review and change answers before final submission.</span></li>
+                    <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i><span class="text-slate-600 text-sm leading-relaxed">Do not refresh the page during the quiz.</span></li>
+                    <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i><span class="text-slate-600 text-sm leading-relaxed">A detailed PDF report will be available upon completion.</span></li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== REGISTER VIEW ==================== -->
+    <main id="view-register" class="view-section flex-1 items-center justify-center p-4 bg-sky-50/30 w-full">
+        <div class="bg-white max-w-md w-full rounded-2xl shadow-xl border border-sky-100 overflow-hidden">
+            <div class="bg-blue-600 p-6 text-center text-white">
+                <i data-lucide="user" class="w-12 h-12 mx-auto mb-3 opacity-80"></i>
+                <h2 class="text-2xl font-bold">Student Registration</h2>
+                <p class="text-blue-100 text-sm mt-1">Please enter your details to begin the exam.</p>
+            </div>
+            <form id="register-form" class="p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="student-name" required placeholder="Enter your exact name" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-slate-50 focus:bg-white" />
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Father's Name</label>
+                    <input type="text" id="father-name" required placeholder="Enter father's name" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-slate-50 focus:bg-white" />
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-4 rounded-xl font-bold text-lg transition-all shadow-md mt-6">
+                    Proceed to Exam <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <div id="view-quiz" class="view-section flex-col flex-1 w-full relative">
+        <!-- Progress Bar -->
+        <div class="h-1.5 bg-slate-200 w-full">
+            <div id="quiz-progress-bar" class="h-full bg-blue-500 transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col lg:flex-row gap-6 h-full">
+            <!-- Main Quiz Area -->
+            <div class="flex-1 flex flex-col">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 flex-1 flex flex-col">
+                    
+                    <div class="flex justify-between items-center mb-8 pb-4 border-b border-slate-100">
+                        <span id="question-counter" class="text-sm font-bold text-slate-500 uppercase tracking-wider">
+                            Question 1 of 30
+                        </span>
+                        <span class="px-3 py-1 bg-sky-50 text-blue-600 text-xs font-bold rounded-full">
+                            Biology MDCAT
+                        </span>
+                    </div>
+
+                    <h2 id="question-text" class="text-2xl font-bold text-slate-800 mb-8 leading-relaxed">
+                        <!-- Question text goes here -->
+                    </h2>
+
+                    <div id="options-container" class="space-y-4 flex-1">
+                        <!-- Options injected here -->
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="flex items-center justify-between mt-10 pt-6 border-t border-slate-100">
+                        <button id="btn-prev-question" class="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i> Previous
+                        </button>
+                        
+                        <button id="btn-next-question" class="flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition-all hover:-translate-y-0.5">
+                            Next Question <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+
+                        <button id="btn-submit-exam-main" class="hidden items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200 transition-all hover:-translate-y-0.5">
+                            Submit Exam <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Sidebar Navigator -->
+            <div class="w-full lg:w-80 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-fit shrink-0">
+                <div class="flex items-center gap-2 mb-6 text-slate-800 font-bold">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-blue-600"></i>
+                    Question Navigator
+                </div>
+                
+                <div id="navigator-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+                    <!-- Grid buttons injected here -->
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center gap-3 text-sm text-slate-600">
+                        <div class="w-4 h-4 rounded bg-sky-100 border border-sky-200"></div> Attempted
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-slate-600">
+                        <div class="w-4 h-4 rounded bg-white border border-slate-200"></div> Unattempted
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-slate-600">
+                        <div class="w-4 h-4 rounded bg-blue-600 border border-blue-600"></div> Current
+                    </div>
+                </div>
+                
+                <button id="btn-submit-early" class="w-full mt-8 py-3 rounded-xl font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors border border-blue-100">
+                    Submit Early
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== RESULT VIEW ==================== -->
+    <main id="view-result" class="view-section flex-1 flex-col bg-sky-50/50 w-full">
+        <div class="max-w-4xl w-full mx-auto p-4 py-10">
+            <div class="bg-white rounded-3xl shadow-xl border border-sky-100 overflow-hidden relative">
+                
+                <!-- Header Banner -->
+                <div class="bg-blue-600 p-8 text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjEiPjwvcmVjdD4KPHBhdGggZD0iTTAgMEw4IDhaTTAgOEw4IDBaIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMSI+PC9wYXRoPgo8L3N2Zz4=')] opacity-20"></div>
+                    <i data-lucide="award" class="w-16 h-16 text-yellow-400 mx-auto mb-4 relative z-10 drop-shadow-md"></i>
+                    <h2 class="text-3xl font-black text-white relative z-10 tracking-tight">Result Dashboard</h2>
+                    <p id="result-subtitle" class="text-blue-100 text-lg mt-2 relative z-10 font-medium">Student Name • CCA MDCAT Portal</p>
+                </div>
+
+                <div class="p-8 md:p-12">
+                    
+                    <!-- Circular Chart & Main Score -->
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-12 mb-12">
+                        <div class="relative flex items-center justify-center">
+                            <svg class="transform -rotate-90 w-40 h-40">
+                                <circle cx="80" cy="80" r="60" class="stroke-slate-100" stroke-width="12" fill="none" />
+                                <circle id="score-circle" cx="80" cy="80" r="60" class="circle-progress stroke-green-500" stroke-width="12" fill="none" stroke-linecap="round" style="stroke-dasharray: 376.99; stroke-dashoffset: 376.99;" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="score-percentage" class="text-4xl font-black text-slate-800">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center md:text-left space-y-2">
+                            <h3 id="score-remark" class="text-2xl font-bold text-slate-800">Evaluating...</h3>
+                            <p class="text-slate-500 text-lg">Total Marks: <strong id="score-marks" class="text-slate-800">0 / 30</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-3 gap-4 mb-12">
+                        <div class="bg-green-50 rounded-2xl p-6 border border-green-100 text-center">
+                            <i data-lucide="check-circle-2" class="w-8 h-8 text-green-500 mx-auto mb-2"></i>
+                            <div id="stat-correct" class="text-3xl font-black text-green-700">0</div>
+                            <div class="text-sm font-bold text-green-600 uppercase tracking-wide mt-1">Correct</div>
+                        </div>
+                        <div class="bg-red-50 rounded-2xl p-6 border border-red-100 text-center">
+                            <i data-lucide="x-circle" class="w-8 h-8 text-red-500 mx-auto mb-2"></i>
+                            <div id="stat-incorrect" class="text-3xl font-black text-red-700">0</div>
+                            <div class="text-sm font-bold text-red-600 uppercase tracking-wide mt-1">Incorrect</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 text-center">
+                            <i data-lucide="alert-circle" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+                            <div id="stat-skipped" class="text-3xl font-black text-slate-700">0</div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wide mt-1">Skipped</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button id="btn-review-answers" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-md">
+                            <i data-lucide="file-text" class="w-5 h-5"></i> Review Answers
+                        </button>
+                        <button id="btn-download-result-pdf" class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-blue-700 border-2 border-blue-200 px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-sm">
+                            <i data-lucide="download" class="w-5 h-5"></i> Download Official Report
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div class="text-center mt-8 pb-8">
+               <button id="btn-return-home" class="text-slate-500 hover:text-blue-600 font-semibold underline underline-offset-4 transition-colors">
+                 Return to Home
+               </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== REVIEW VIEW ==================== -->
+    <main id="view-review" class="view-section flex-1 flex-col bg-slate-50 w-full">
+        <div class="max-w-4xl w-full mx-auto p-4 py-8">
+            <div class="flex items-center justify-between mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Detailed Review</h2>
+                    <p class="text-slate-500">Review your mistakes and read Sir Jawad's explanations.</p>
+                </div>
+                <button id="btn-back-to-dashboard" class="flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i> Back to Dashboard
+                </button>
+            </div>
+
+            <div id="review-container" class="space-y-6">
+                <!-- Review items injected here -->
+            </div>
+            
+            <div class="mt-8 text-center pb-8">
+                <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="text-blue-600 font-bold hover:underline">
+                    Back to Top
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // --- QUESTION BANK ---
+        const MDCAT_QUESTIONS = [
+            {
+                id: 1,
+                question: "Which of the following best defines a conjugated molecule in biological systems?",
+                options: [
+                    "A polymer composed of entirely identical repeating monomer units",
+                    "A molecule formed when two different types of biomolecules covalently combine",
+                    "A lipid molecule containing one or more double bonds in its structure",
+                    "An enzyme that requires a non-protein organic cofactor for its activity"
+                ],
+                correctAnswer: "A molecule formed when two different types of biomolecules covalently combine",
+                explanation: "Conjugated molecules are defined as molecules formed when two different types of biomolecules (e.g., a carbohydrate and a lipid, or a carbohydrate and a protein) covalently combine."
+            },
+            {
+                id: 2,
+                question: "A distinguishing feature between glycoproteins and proteoglycans is their carbohydrate content by weight. Proteoglycans are characterized by having:",
+                options: [
+                    "Less than 4% carbohydrate by weight",
+                    "More than 4% carbohydrate by weight, often making up the majority of their mass",
+                    "Exactly 50% carbohydrate and 50% protein by weight",
+                    "No carbohydrates; they consist purely of conjugated proteins"
+                ],
+                correctAnswer: "More than 4% carbohydrate by weight, often making up the majority of their mass",
+                explanation: "Glycoproteins generally have less than 4% carbohydrate, whereas proteoglycans contain more than 4% carbohydrate by weight, often making up the majority of their mass."
+            },
+            {
+                id: 3,
+                question: "The glycocalyx, which serves as a recognition marker for cells, is primarily formed by components located on the outer surface of the plasma membrane. These components are:",
+                options: [
+                    "Phospholipids and cholesterol",
+                    "Nucleoproteins and lipoproteins",
+                    "Glycolipids and glycoproteins",
+                    "Sphingomyelin and triglycerides"
+                ],
+                correctAnswer: "Glycolipids and glycoproteins",
+                explanation: "Both glycolipids and glycoproteins are primary components of the outer surface of the plasma membrane, forming the glycocalyx."
+            },
+            {
+                id: 4,
+                question: "Cerebrosides are specific types of glycolipids abundantly found in the brain and nervous tissue. They consist of a single sugar molecule attached to which of the following lipid backbones?",
+                options: [
+                    "Glycerol",
+                    "Cholesterol",
+                    "Ceramide",
+                    "Phosphatidic acid"
+                ],
+                correctAnswer: "Ceramide",
+                explanation: "Cerebrosides are simple glycolipids with a single sugar attached to ceramide (sphingosine + fatty acid)."
+            },
+            {
+                id: 5,
+                question: "Which blood group antigens are explicitly cited as examples of BOTH glycolipids and glycoproteins found on red blood cell surfaces?",
+                options: [
+                    "Rh factor antigens",
+                    "HLA antigens",
+                    "ABO (H) antigens",
+                    "MNS blood group antigens"
+                ],
+                correctAnswer: "ABO (H) antigens",
+                explanation: "The ABO blood group antigens are examples of both glycolipids and glycoproteins anchored on the actual red blood cell membrane."
+            },
+            {
+                id: 6,
+                question: "Glyceroglycolipids are predominantly found in plants, fungi, and bacteria. What is the structural composition of a glyceroglycolipid?",
+                options: [
+                    "Glycerol + 3 Fatty Acids",
+                    "Glycerol + Fatty Acids + Phosphate",
+                    "Sphingosine + Fatty Acid + Sugar",
+                    "Glycerol + Fatty Acids + Sugar"
+                ],
+                correctAnswer: "Glycerol + Fatty Acids + Sugar",
+                explanation: "Glyceroglycolipids consist of a Glycerol backbone + Fatty Acids + Sugar."
+            },
+            {
+                id: 7,
+                question: "In glycolipids, the carbohydrate portion is attached to the lipid backbone via a specific type of bond. Identify the bond.",
+                options: [
+                    "Phosphodiester bond",
+                    "Peptide bond",
+                    "O-glycosidic bond",
+                    "Ester bond"
+                ],
+                correctAnswer: "O-glycosidic bond",
+                explanation: "In glycolipids, carbohydrates are attached to the lipid backbone by a glycosidic bond, specifically an O-glycosidic bond."
+            },
+            {
+                id: 8,
+                question: "Complex glycolipids containing branched oligosaccharide chains and sialic acid (N-acetylneuraminic acid), highly abundant in nerve cell membranes, are called:",
+                options: [
+                    "Cerebrosides",
+                    "Gangliosides",
+                    "Chylomicrons",
+                    "Sphingomyelins"
+                ],
+                correctAnswer: "Gangliosides",
+                explanation: "Gangliosides are complex glycolipids with branched oligosaccharide chains containing sialic acid, highly abundant in nerve cell membranes."
+            },
+            {
+                id: 9,
+                question: "If an individual possesses the 'Se' gene (secretor), they secrete soluble A, B, and H antigens into fluids like saliva and tears. In these secretions, the antigens are almost entirely:",
+                options: [
+                    "Glycolipids",
+                    "Lipoproteins",
+                    "Glycoproteins",
+                    "Proteoglycans"
+                ],
+                correctAnswer: "Glycoproteins",
+                explanation: "In bodily fluids of secretors, the A, B, and H antigens are almost purely glycoproteins."
+            },
+            {
+                id: 10,
+                question: "Which of the following enzymes exhibits its catalytic activity as a glycoprotein?",
+                options: [
+                    "DNA Polymerase",
+                    "Salivary Amylase",
+                    "ATP Synthase",
+                    "Hexokinase"
+                ],
+                correctAnswer: "Salivary Amylase",
+                explanation: "The most common glycosylated enzymes mentioned are Salivary Amylase, Pancreatic Amylase, and Pepsin."
+            },
+            {
+                id: 11,
+                question: "In glycosylated enzymes, what is the specific role of the covalently attached carbohydrate chains?",
+                options: [
+                    "They act as direct cofactors that bind to the active site.",
+                    "They participate directly in the chemical catalytic reaction.",
+                    "They guide correct protein folding and enhance structural stability.",
+                    "They convert the enzyme into a lipid-soluble molecule."
+                ],
+                correctAnswer: "They guide correct protein folding and enhance structural stability.",
+                explanation: "Carbohydrate chains in glycosylated enzymes are strictly non-cofactors. They help in guiding correct folding, enhancing structural stability, and targeting the enzyme."
+            },
+            {
+                id: 12,
+                question: "Lipoproteins are responsible for the solubilization and transport of lipids through watery blood. Which component forms the 'inner core' of a lipoprotein?",
+                options: [
+                    "Amphipathic phospholipids",
+                    "Apolipoproteins",
+                    "Free cholesterol",
+                    "Non-polar lipids (triglycerides, cholesteryl esters)"
+                ],
+                correctAnswer: "Non-polar lipids (triglycerides, cholesteryl esters)",
+                explanation: "The inner core of a lipoprotein consists of non-polar lipids like triglycerides and cholesteryl esters."
+            },
+            {
+                id: 13,
+                question: "Which class of lipoproteins has the highest protein content and functions in reverse cholesterol transport?",
+                options: [
+                    "Chylomicrons",
+                    "VLDL (Very Low-Density Lipoprotein)",
+                    "LDL (Low-Density Lipoprotein)",
+                    "HDL (High-Density Lipoprotein)"
+                ],
+                correctAnswer: "HDL (High-Density Lipoprotein)",
+                explanation: "HDL (High-Density Lipoprotein), known as 'good cholesterol', has the highest protein content and participates in reverse cholesterol transport."
+            },
+            {
+                id: 14,
+                question: "Nucleoproteins involve a combination of nucleic acids and proteins. The strong electrostatic/ionic bonds are formed between the negative phosphate backbone of DNA/RNA and positive basic amino acids on proteins, such as:",
+                options: [
+                    "Glutamate and Aspartate",
+                    "Lysine and Arginine",
+                    "Serine and Threonine",
+                    "Valine and Leucine"
+                ],
+                correctAnswer: "Lysine and Arginine",
+                explanation: "Bonding in nucleoproteins is primarily between the negative phosphate backbone and positive basic amino acids like lysine and arginine."
+            },
+            {
+                id: 15,
+                question: "Although lipids are organic molecules containing Carbon, Hydrogen, and Oxygen (similar to carbohydrates), what specific compositional difference makes lipids less soluble and lighter?",
+                options: [
+                    "A higher percentage of Oxygen",
+                    "A lower percentage of Oxygen",
+                    "The presence of exclusively double bonds",
+                    "The absence of Hydrogen atoms"
+                ],
+                correctAnswer: "A lower percentage of Oxygen",
+                explanation: "The percentage of Oxygen in lipids is less than that in carbohydrates, which makes lipids less soluble and lighter."
+            },
+            {
+                id: 16,
+                question: "Why do lipids yield significantly more energy (9 Kcal/gram) compared to carbohydrates (4.1 Kcal/gram)?",
+                options: [
+                    "Due to a high Carbon-Oxygen (C-O) bond content",
+                    "Due to a high Carbon-Hydrogen (C-H) bond content",
+                    "Because they are composed of complex polymers",
+                    "Because they contain high amounts of nitrogen and phosphorus"
+                ],
+                correctAnswer: "Due to a high Carbon-Hydrogen (C-H) bond content",
+                explanation: "Lipids possess double energy due to a high Carbon-Hydrogen (C-H) bond content."
+            },
+            {
+                id: 17,
+                question: "Which of the following biological molecules is NOT strictly considered a polymer?",
+                options: [
+                    "Nucleic acid",
+                    "Protein",
+                    "Carbohydrate",
+                    "Lipid"
+                ],
+                correctAnswer: "Lipid",
+                explanation: "Lipids are not polymers and are mostly composed of small molecules. Their molecular weight is less than 800 Da, so they are not strictly macromolecules."
+            },
+            {
+                id: 18,
+                question: "Naturally occurring fatty acids typically contain an even number of carbon atoms (often 12 to 24). What is the biochemical reason for this?",
+                options: [
+                    "They are synthesized primarily from 3-carbon pyruvate units.",
+                    "They are synthesized from 2-carbon (acetate) units.",
+                    "Odd-numbered fatty acids are unstable in water.",
+                    "Enzymes can only cleave even-numbered bonds."
+                ],
+                correctAnswer: "They are synthesized from 2-carbon (acetate) units.",
+                explanation: "Fatty acids typically have an even number of unbranched chains due to their synthesis from 2-carbon (acetate) units."
+            },
+            {
+                id: 19,
+                question: "Saturated fatty acids are generally solid at room temperature. What structural feature is responsible for this high melting point?",
+                options: [
+                    "The presence of multiple cis double bonds",
+                    "The tight packing of molecules due to the absence of double bonds",
+                    "A highly branched hydrocarbon chain",
+                    "The presence of a very short hydrocarbon chain (2-4 carbons)"
+                ],
+                correctAnswer: "The tight packing of molecules due to the absence of double bonds",
+                explanation: "Saturated fatty acid molecules have no double bonds, allowing them to pack together tightly, resulting in a stable conformation and a high melting point."
+            },
+            {
+                id: 20,
+                question: "In unsaturated fatty acids, double bonds naturally occur in a specific conformation that forces a 'kink' in the hydrocarbon chain. This conformation is:",
+                options: [
+                    "Trans conformation",
+                    "Cis conformation",
+                    "Conjugated conformation",
+                    "Alpha conformation"
+                ],
+                correctAnswer: "Cis conformation",
+                explanation: "Naturally, double bonds in fatty acids occur in the cis conformation, which forces a 'kink' in the chain and prevents tight packing."
+            },
+            {
+                id: 21,
+                question: "According to standard notation, Linoleic acid is denoted as 18:2(Δ9,12). This signifies that it has:",
+                options: [
+                    "18 carbons and 2 double bonds located at positions 9 and 12.",
+                    "18 double bonds and 2 carbons at positions 9 and 12.",
+                    "18 carbons and 1 double bond at position 2.",
+                    "2 carbons and 18 double bonds."
+                ],
+                correctAnswer: "18 carbons and 2 double bonds located at positions 9 and 12.",
+                explanation: "The notation 18:2(Δ9,12) means a total of 18 carbons, 2 double bonds, with the double bonds located at the 9th and 12th carbon positions."
+            },
+            {
+                id: 22,
+                question: "Which of the following is a 20-carbon polyunsaturated fatty acid containing 4 double bonds (20:4)?",
+                options: [
+                    "Palmitic acid",
+                    "Stearic acid",
+                    "Linolenic acid",
+                    "Arachidonic acid"
+                ],
+                correctAnswer: "Arachidonic acid",
+                explanation: "Arachidonic acid is a 20-carbon fatty acid with 4 double bonds, denoted as 20:4(Δ5,8,11,14)."
+            },
+            {
+                id: 23,
+                question: "The solubility of fatty acids in water is influenced by chain length and unsaturation. Which trend is correct?",
+                options: [
+                    "Shorter fatty acid chains have lower solubility in water.",
+                    "Longer fatty acid chains lead to higher solubility in water.",
+                    "A longer fatty acid chain and fewer double bonds lead to lower solubility.",
+                    "The non-polar carboxyl group increases water solubility."
+                ],
+                correctAnswer: "A longer fatty acid chain and fewer double bonds lead to lower solubility.",
+                explanation: "A longer fatty acid chain and fewer double bonds lead to lower solubility. The hydrocarbon chain is hydrophobic, while the carboxyl group is polar."
+            },
+            {
+                id: 24,
+                question: "Acylglycerols, which are the most abundant form of lipid in living organisms, belong to which broader category of lipids?",
+                options: [
+                    "Complex Lipids",
+                    "Simple Lipids",
+                    "Derived Lipids",
+                    "Sphingolipids"
+                ],
+                correctAnswer: "Simple Lipids",
+                explanation: "Acylglycerols are simple lipids. They are esters of fatty acids with alcohols (specifically glycerol)."
+            },
+            {
+                id: 25,
+                question: "Waxes are an example of simple lipids. Structurally, they are:",
+                options: [
+                    "Esters of fatty acids with glycerol",
+                    "Esters of fatty acids with alcohols other than glycerol",
+                    "Fatty acids combined with a phosphate group",
+                    "Sphingosine linked to a carbohydrate"
+                ],
+                correctAnswer: "Esters of fatty acids with alcohols other than glycerol",
+                explanation: "Waxes are esters of fatty acids with alcohols (other than glycerol), often including long-chain alcohols."
+            },
+            {
+                id: 26,
+                question: "A phospholipid composed of a glycerol backbone esterified to two fatty acids, a phosphate group, and choline is known as:",
+                options: [
+                    "Phosphatidylserine",
+                    "Phosphatidylinositol",
+                    "Phosphatidylethanolamine (Cephalin)",
+                    "Phosphatidylcholine (Lecithin)"
+                ],
+                correctAnswer: "Phosphatidylcholine (Lecithin)",
+                explanation: "When the additional alcohol in a glycerophospholipid is choline, it forms Phosphatidylcholine, also known as Lecithin."
+            },
+            {
+                id: 27,
+                question: "Which of the following lipids functions primarily as a 'storage lipid' (neutral fat)?",
+                options: [
+                    "Glycerophospholipids",
+                    "Sphingolipids",
+                    "Triacylglycerols",
+                    "Galactolipids"
+                ],
+                correctAnswer: "Triacylglycerols",
+                explanation: "Triacylglycerols (Triglycerides) have three fatty acids esterified to glycerol and serve as neutral, storage lipids."
+            },
+            {
+                id: 28,
+                question: "Which specific fatty acid contains exactly 16 carbon atoms and is saturated?",
+                options: [
+                    "Palmitic acid",
+                    "Stearic acid",
+                    "Oleic acid",
+                    "Linoleic acid"
+                ],
+                correctAnswer: "Palmitic acid",
+                explanation: "Palmitic acid is a 16-carbon saturated fatty acid."
+            },
+            {
+                id: 29,
+                question: "A ceramide molecule is synthesized by linking:",
+                options: [
+                    "Glycerol and three fatty acids",
+                    "Sphingosine and a fatty acid",
+                    "Sphingosine, a fatty acid, and a phosphate group",
+                    "Glycerol, a fatty acid, and a sugar"
+                ],
+                correctAnswer: "Sphingosine and a fatty acid",
+                explanation: "Sphingosine linked to a Fatty Acid is called Ceramide. It serves as the lipid backbone for many glycolipids and sphingolipids."
+            },
+            {
+                id: 30,
+                question: "Nucleosomes, which are responsible for DNA packaging in eukaryotes, belong to which class of conjugated molecules?",
+                options: [
+                    "Glycoproteins",
+                    "Lipoproteins",
+                    "Nucleoproteins",
+                    "Glycolipids"
+                ],
+                correctAnswer: "Nucleoproteins",
+                explanation: "Nucleosomes are nucleoproteins, consisting of DNA wrapped around histone proteins (H2A, H2B, H3, H4)."
+            }
+        ];
+
+        // --- STATE ---
+        let currentView = 'landing';
+        let student = { name: '', fatherName: '' };
+        let currentQuestionIdx = 0;
+        let answers = {};
+        let timeRemaining = 30 * 60; // 30 mins
+        let timerInterval = null;
+
+        // --- DOM ELEMENTS ---
+        const views = {
+            landing: document.getElementById('view-landing'),
+            register: document.getElementById('view-register'),
+            quiz: document.getElementById('view-quiz'),
+            result: document.getElementById('view-result'),
+            review: document.getElementById('view-review')
+        };
+        const timerContainer = document.getElementById('timer-container');
+        const timerText = document.getElementById('timer-text');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('landing-mcq-count').innerText = MDCAT_QUESTIONS.length;
+            attachEventListeners();
+        });
+
+        // --- CORE FUNCTIONS ---
+        function switchView(viewName) {
+            Object.values(views).forEach(v => v.classList.remove('active'));
+            views[viewName].classList.add('active');
+            currentView = viewName;
+
+            // Timer visibility
+            if (viewName === 'quiz') {
+                timerContainer.classList.remove('hidden');
+                timerContainer.classList.add('flex');
+            } else {
+                timerContainer.classList.add('hidden');
+                timerContainer.classList.remove('flex');
+            }
+
+            // View specific init
+            if (viewName === 'quiz') renderQuiz();
+            if (viewName === 'result') renderResult();
+            if (viewName === 'review') renderReview();
+            
+            window.scrollTo(0,0);
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                timerText.innerText = formatTime(timeRemaining);
+                
+                if (timeRemaining < 300) { // last 5 mins
+                    timerContainer.classList.replace('bg-sky-50', 'bg-red-50');
+                    timerContainer.classList.replace('text-blue-700', 'text-red-600');
+                    timerContainer.classList.add('animate-pulse');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    processExamSubmission();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        // --- EVENT LISTENERS ---
+        function attachEventListeners() {
+            // Landing
+            document.getElementById('btn-start-landing').addEventListener('click', () => switchView('register'));
+            document.getElementById('btn-practice-pdf-landing').addEventListener('click', generatePracticePDF);
+
+            // Register
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                student.name = document.getElementById('student-name').value;
+                student.fatherName = document.getElementById('father-name').value;
+                timeRemaining = 30 * 60;
+                answers = {};
+                currentQuestionIdx = 0;
+                switchView('quiz');
+                startTimer();
+            });
+
+            // Quiz Navigation
+            document.getElementById('btn-prev-question').addEventListener('click', () => {
+                if (currentQuestionIdx > 0) { currentQuestionIdx--; renderQuiz(); }
+            });
+            document.getElementById('btn-next-question').addEventListener('click', () => {
+                if (currentQuestionIdx < MDCAT_QUESTIONS.length - 1) { currentQuestionIdx++; renderQuiz(); }
+            });
+
+            // Submission Modal
+            const showModal = () => { confirmModal.classList.remove('hidden'); confirmModal.classList.add('flex'); };
+            const hideModal = () => { confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex'); };
+
+            document.getElementById('btn-submit-early').addEventListener('click', showModal);
+            document.getElementById('btn-submit-exam-main').addEventListener('click', showModal);
+            document.getElementById('btn-cancel-submit').addEventListener('click', hideModal);
+            document.getElementById('btn-confirm-submit').addEventListener('click', () => {
+                hideModal();
+                processExamSubmission();
+            });
+
+            // Quiz Option Selection (Event Delegation)
+            document.getElementById('options-container').addEventListener('click', (e) => {
+                const btn = e.target.closest('.option-btn');
+                if (btn) {
+                    answers[MDCAT_QUESTIONS[currentQuestionIdx].id] = btn.dataset.value;
+                    renderQuiz();
+                }
+            });
+
+            // Navigator Grid Selection (Event Delegation)
+            document.getElementById('navigator-grid').addEventListener('click', (e) => {
+                const btn = e.target.closest('.nav-btn');
+                if (btn) {
+                    currentQuestionIdx = parseInt(btn.dataset.idx);
+                    renderQuiz();
+                }
+            });
+
+            // Result
+            document.getElementById('btn-review-answers').addEventListener('click', () => switchView('review'));
+            document.getElementById('btn-download-result-pdf').addEventListener('click', generateResultPDF);
+            document.getElementById('btn-return-home').addEventListener('click', resetApp);
+            
+            // Review
+            document.getElementById('btn-back-to-dashboard').addEventListener('click', () => switchView('result'));
+        }
+
+        // --- RENDER LOGIC ---
+        function renderQuiz() {
+            const q = MDCAT_QUESTIONS[currentQuestionIdx];
+            const isLast = currentQuestionIdx === MDCAT_QUESTIONS.length - 1;
+            const isFirst = currentQuestionIdx === 0;
+
+            // Update Progress
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / MDCAT_QUESTIONS.length) * 100}%`;
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIdx + 1} of ${MDCAT_QUESTIONS.length}`;
+            document.getElementById('question-text').innerText = q.question;
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => {
+                const isSelected = answers[q.id] === opt;
+                const baseClasses = "option-btn w-full text-left p-5 rounded-xl border-2 transition-all duration-200 group relative overflow-hidden ";
+                const colorClasses = isSelected 
+                    ? "border-blue-600 bg-blue-50/50 shadow-md ring-2 ring-blue-100" 
+                    : "border-slate-200 hover:border-blue-300 hover:bg-slate-50";
+                
+                const letterClasses = isSelected
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600";
+                
+                const textClass = isSelected ? "text-blue-900" : "text-slate-700";
+
+                return `
+                    <button data-value="${opt.replace(/"/g, '&quot;')}" class="${baseClasses} ${colorClasses}">
+                        <div class="flex items-center gap-4">
+                            <div class="w-8 h-8 flex items-center justify-center rounded-full font-bold text-sm shrink-0 transition-colors ${letterClasses}">
+                                ${String.fromCharCode(65 + idx)}
+                            </div>
+                            <span class="font-medium leading-relaxed ${textClass}">${opt}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Render Navigator Grid
+            const navGrid = document.getElementById('navigator-grid');
+            navGrid.innerHTML = MDCAT_QUESTIONS.map((mq, idx) => {
+                const isAttempted = !!answers[mq.id];
+                const isCurrent = currentQuestionIdx === idx;
+                
+                let baseClass = "nav-btn h-10 rounded-lg font-bold text-sm flex items-center justify-center transition-all border cursor-pointer ";
+                if (isCurrent) {
+                    baseClass += "bg-blue-600 text-white border-blue-600 ring-2 ring-blue-200 ring-offset-1";
+                } else if (isAttempted) {
+                    baseClass += "bg-sky-100 text-blue-700 border-sky-200 hover:bg-sky-200";
+                } else {
+                    baseClass += "bg-white text-slate-500 border-slate-200 hover:border-blue-300 hover:bg-slate-50";
+                }
+                return `<button data-idx="${idx}" class="${baseClass}" title="${isAttempted ? 'Attempted' : 'Unattempted'}">${idx + 1}</button>`;
+            }).join('');
+
+            // Update Navigation Buttons
+            document.getElementById('btn-prev-question').disabled = isFirst;
+            if (isLast) {
+                document.getElementById('btn-next-question').classList.add('hidden');
+                document.getElementById('btn-next-question').classList.remove('flex');
+                document.getElementById('btn-submit-exam-main').classList.remove('hidden');
+                document.getElementById('btn-submit-exam-main').classList.add('flex');
+            } else {
+                document.getElementById('btn-next-question').classList.remove('hidden');
+                document.getElementById('btn-next-question').classList.add('flex');
+                document.getElementById('btn-submit-exam-main').classList.add('hidden');
+                document.getElementById('btn-submit-exam-main').classList.remove('flex');
+            }
+            lucide.createIcons();
+        }
+
+        function processExamSubmission() {
+            stopTimer();
+            switchView('result');
+        }
+
+        function renderResult() {
+            const total = MDCAT_QUESTIONS.length;
+            let correct = 0;
+            let skipped = 0;
+            MDCAT_QUESTIONS.forEach(q => {
+                if (!answers[q.id]) skipped++;
+                else if (answers[q.id] === q.correctAnswer) correct++;
+            });
+            const incorrect = total - correct - skipped;
+            const percentage = Math.round((correct / total) * 100);
+
+            document.getElementById('result-subtitle').innerText = `${student.name.toUpperCase()} • CCA MDCAT Portal`;
+            document.getElementById('score-percentage').innerText = `${percentage}%`;
+            document.getElementById('score-marks').innerText = `${correct} / ${total}`;
+            document.getElementById('stat-correct').innerText = correct;
+            document.getElementById('stat-incorrect').innerText = incorrect;
+            document.getElementById('stat-skipped').innerText = skipped;
+
+            // Remarks
+            let remark = "";
+            let colorClass = "stroke-green-500";
+            if (percentage >= 90) remark = "Outstanding Performance! True MDCAT Champion.";
+            else if (percentage >= 75) remark = "Excellent Work! Solid grip on concepts.";
+            else if (percentage >= 60) remark = "Good Effort! Review weak areas before final.";
+            else { remark = "Needs Revision. Re-read Sir Jawad's notes thoroughly."; colorClass = "stroke-red-500"; }
+            
+            document.getElementById('score-remark').innerText = remark;
+
+            // Circle animation
+            const circle = document.getElementById('score-circle');
+            const radius = 60;
+            const circumference = 2 * Math.PI * radius; // ~377
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            circle.setAttribute('class', `circle-progress ${colorClass}`);
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+        }
+
+        function renderReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = MDCAT_QUESTIONS.map((q, i) => {
+                const studentAns = answers[q.id];
+                const isCorrect = studentAns === q.correctAnswer;
+                const isSkipped = !studentAns;
+
+                const headerClass = isCorrect ? 'bg-green-50 border-green-100' : (isSkipped ? 'bg-slate-50 border-slate-200' : 'bg-red-50 border-red-100');
+                const iconHTML = isCorrect ? `<i data-lucide="check-circle-2" class="w-6 h-6 text-green-500"></i>` : 
+                                 (!isSkipped ? `<i data-lucide="x-circle" class="w-6 h-6 text-red-500"></i>` : `<i data-lucide="alert-circle" class="w-6 h-6 text-slate-400"></i>`);
+
+                const optionsHTML = q.options.map((opt, idx) => {
+                    const isOptionStudentAns = studentAns === opt;
+                    const isOptionCorrect = q.correctAnswer === opt;
+                    
+                    let optClass = "p-4 rounded-xl border flex gap-3 text-sm font-medium leading-relaxed ";
+                    let badgeHTML = "";
+
+                    if (isOptionCorrect) {
+                        optClass += "bg-green-50 border-green-500 text-green-800";
+                        badgeHTML = `<span class="text-green-600 text-xs font-bold uppercase">Correct Answer</span>`;
+                    } else if (isOptionStudentAns && !isOptionCorrect) {
+                        optClass += "bg-red-50 border-red-300 text-red-800";
+                        badgeHTML = `<span class="text-red-500 text-xs font-bold uppercase">Your Selection</span>`;
+                    } else {
+                        optClass += "bg-white border-slate-200 text-slate-500 opacity-60";
+                    }
+
+                    return `
+                        <div class="${optClass}">
+                            <span class="font-bold shrink-0">${String.fromCharCode(65 + idx)})</span>
+                            <span>${opt}</span>
+                            <div class="ml-auto shrink-0 flex items-center gap-2">${badgeHTML}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-6 py-4 border-b ${headerClass} flex justify-between items-start gap-4">
+                            <h3 class="font-bold text-lg text-slate-800 leading-relaxed">
+                                <span class="text-slate-500 mr-2">Q${i + 1}.</span> 
+                                ${q.question}
+                            </h3>
+                            <div class="mt-1 shrink-0">${iconHTML}</div>
+                        </div>
+                        <div class="p-6 space-y-3">
+                            ${optionsHTML}
+                            <div class="mt-6 bg-blue-50 border border-blue-100 rounded-xl p-5">
+                                <h4 class="font-bold text-blue-900 flex items-center gap-2 mb-2">
+                                    <i data-lucide="book-open" class="w-5 h-5"></i> Sir Jawad's Discussion:
+                                </h4>
+                                <p class="text-blue-800 text-sm leading-relaxed">${q.explanation}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function resetApp() {
+            student = { name: '', fatherName: '' };
+            document.getElementById('student-name').value = '';
+            document.getElementById('father-name').value = '';
+            answers = {};
+            currentQuestionIdx = 0;
+            timeRemaining = 30 * 60;
+            document.getElementById('score-circle').style.strokeDashoffset = "376.99";
+            
+            timerContainer.classList.replace('bg-red-50', 'bg-sky-50');
+            timerContainer.classList.replace('text-red-600', 'text-blue-700');
+            timerContainer.classList.remove('animate-pulse');
+            
+            switchView('landing');
+        }
+
+        // --- PDF GENERATION LOGIC ---
+        function generatePracticePDF() {
+            if (!window.jspdf) return alert('PDF Engine is still loading. Please wait a second and try again.');
+            
+            const btn = document.getElementById('btn-practice-pdf-landing');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Generating...`;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    // Header
+                    doc.setFillColor(37, 99, 235); // Royal Blue
+                    doc.rect(0, 0, 210, 40, 'F');
+                    
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(22);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text("CAPITAL COACHING ACADEMY (CCA)", 105, 18, { align: 'center' });
+                    
+                    doc.setFontSize(14);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text("MDCAT Biology - Practice Booklet", 105, 26, { align: 'center' });
+                    doc.text("Instructor: Sir Jawad", 105, 34, { align: 'center' });
+
+                    const body = MDCAT_QUESTIONS.map((q, i) => {
+                        return [
+                            `${i + 1}. ${q.question}\n\n` +
+                            `A) ${q.options[0]}\n` +
+                            `B) ${q.options[1]}\n` +
+                            `C) ${q.options[2]}\n` +
+                            `D) ${q.options[3]}\n`
+                        ];
+                    });
+
+                    doc.autoTable({
+                        startY: 45,
+                        body: body,
+                        theme: 'plain',
+                        styles: { font: 'helvetica', fontSize: 11, cellPadding: 6, textColor: [40, 40, 40] },
+                        columnStyles: { 0: { cellWidth: 190 } },
+                        margin: { top: 45, bottom: 20, left: 10, right: 10 }
+                    });
+
+                    // Answer Key Page
+                    doc.addPage();
+                    doc.setFillColor(14, 165, 233); // Sky Blue
+                    doc.rect(0, 0, 210, 25, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(16);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text("Answer Key & Discussion", 105, 16, { align: 'center' });
+
+                    const keyBody = MDCAT_QUESTIONS.map((q, i) => {
+                        return [ `${i + 1}`, q.correctAnswer, q.explanation ];
+                    });
+
+                    doc.autoTable({
+                        startY: 30,
+                        head: [['Q#', 'Correct Answer', 'Discussion']],
+                        body: keyBody,
+                        theme: 'striped',
+                        headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+                        styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
+                        columnStyles: {
+                            0: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+                            1: { cellWidth: 60 },
+                            2: { cellWidth: 115 }
+                        },
+                        margin: { top: 30, bottom: 20, left: 10, right: 10 }
+                    });
+
+                    doc.save("CCA_Biology_Practice_Booklet.pdf");
+                } catch (error) {
+                    console.error(error);
+                    alert("PDF generation failed.");
+                } finally {
+                    btn.innerHTML = originalHTML;
+                    lucide.createIcons();
+                }
+            }, 100);
+        }
+
+        function generateResultPDF() {
+            if (!window.jspdf) return alert('PDF Engine is still loading. Please wait a second and try again.');
+            
+            const btn = document.getElementById('btn-download-result-pdf');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Generating...`;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    const total = MDCAT_QUESTIONS.length;
+                    let correct = 0; let skipped = 0;
+                    MDCAT_QUESTIONS.forEach(q => {
+                        if (!answers[q.id]) skipped++;
+                        else if (answers[q.id] === q.correctAnswer) correct++;
+                    });
+                    const percentage = ((correct / total) * 100).toFixed(1);
+
+                    // Header
+                    doc.setFillColor(37, 99, 235);
+                    doc.rect(0, 0, 210, 45, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(22);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text("CAPITAL COACHING ACADEMY (CCA)", 105, 20, { align: 'center' });
+                    doc.setFontSize(14);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text("MDCAT Biology - Official Result Report", 105, 28, { align: 'center' });
+                    doc.text("Instructor: Sir Jawad", 105, 36, { align: 'center' });
+
+                    // Student Info Box
+                    doc.setDrawColor(37, 99, 235);
+                    doc.setFillColor(240, 249, 255); 
+                    doc.rect(15, 55, 180, 45, 'FD');
+                    
+                    doc.setTextColor(30, 58, 138); 
+                    doc.setFontSize(12);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(`Student Name:`, 25, 68);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`${student.name.toUpperCase()}`, 65, 68);
+                    
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(`Father's Name:`, 25, 78);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`${student.fatherName.toUpperCase()}`, 65, 78);
+                    
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(`Test Date:`, 25, 88);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`${new Date().toLocaleDateString()}`, 65, 88);
+
+                    // Score Box
+                    doc.rect(15, 105, 180, 25, 'FD');
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(`Score: ${correct} / ${total}`, 45, 120, { align: 'center' });
+                    doc.text(`Percentage: ${percentage}%`, 105, 120, { align: 'center' });
+                    doc.text(`Status: ${percentage >= 60 ? 'PASS' : 'REVISION NEEDED'}`, 165, 120, { align: 'center' });
+
+                    // Review Table
+                    const reviewBody = MDCAT_QUESTIONS.map((q, i) => {
+                        const studentAns = answers[q.id] || "Skipped";
+                        return [
+                            `${i + 1}`,
+                            `${q.question}\n\nYour Answer: ${studentAns}\nCorrect Answer: ${q.correctAnswer}\n\nDiscussion: ${q.explanation}`
+                        ];
+                    });
+
+                    doc.autoTable({
+                        startY: 140,
+                        head: [['Q#', 'Detailed Question Review']],
+                        body: reviewBody,
+                        theme: 'grid',
+                        headStyles: { fillColor: [37, 99, 235], textColor: 255 },
+                        styles: { font: 'helvetica', fontSize: 10, cellPadding: 5 },
+                        columnStyles: {
+                            0: { cellWidth: 15, halign: 'center', fontStyle: 'bold' },
+                            1: { cellWidth: 175 }
+                        },
+                        willDrawCell: function(data) {
+                            if (data.row.section === 'body' && data.column.index === 1) {
+                                const rawText = data.cell.raw;
+                                if (rawText.includes("Your Answer: Skipped")) {
+                                    data.cell.styles.fillColor = [241, 245, 249]; 
+                                } else if (!rawText.includes("Your Answer: " + MDCAT_QUESTIONS[data.row.index].correctAnswer)) {
+                                    data.cell.styles.fillColor = [254, 242, 242]; 
+                                } else {
+                                    data.cell.styles.fillColor = [240, 253, 244]; 
+                                }
+                            }
+                        }
+                    });
+
+                    doc.save(`CCA_Result_${student.name.replace(/\s+/g, '_')}.pdf`);
+                } catch (error) {
+                    console.error(error);
+                    alert("PDF generation failed.");
+                } finally {
+                    btn.innerHTML = originalHTML;
+                    lucide.createIcons();
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
